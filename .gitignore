@@ -9,6 +9,7 @@ dist-ssr/
 docs/
 scripts/
 legacy_html/
+DSY1104*
 
 # Archivos estáticos heredados previos a la migración
 admin.html

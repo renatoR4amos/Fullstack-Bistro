@@ -382,3 +382,32 @@ h1, h2, h3, .brand-font {
     font-size: 0.86rem;
     line-height: 1.45;
 }
+
+/* utilidades dark-mode para tarjetas, superficies y formularios React */
+.bg-card,
+.card.bg-card,
+.modal-content.bg-card {
+    background-color: var(--bg-card) !important;
+    --bs-card-bg: var(--bg-card);
+    color: var(--color-text);
+}
+
+.bg-surface,
+.card.bg-surface {
+    background-color: var(--bg-surface) !important;
+    --bs-card-bg: var(--bg-surface);
+    color: var(--color-text);
+}
+
+.form-control.bg-surface,
+.form-select.bg-surface,
+.form-control.bg-card,
+.form-select.bg-card {
+    background-color: var(--bg-surface) !important;
+    color: var(--color-text) !important;
+}
+
+.form-control.bg-surface::placeholder,
+.form-control.bg-card::placeholder {
+    color: #94a3b8 !important;
+}

@@ -9,11 +9,25 @@ export default function Home() {
   const [destacados, setDestacados] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [modalPlato, setModalPlato] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    const todos = getProductos();
-    setDestacados(todos.slice(0, 6));
-    setCategorias(getCategorias());
+    let active = true;
+    async function cargar() {
+      try {
+        const [prods, cats] = await Promise.all([getProductos(), getCategorias()]);
+        if (!active) return;
+        setDestacados((prods || []).slice(0, 6));
+        setCategorias(cats || []);
+      } catch (e) {
+        if (active) setErrorMsg('No se pudo conectar con la API REST del restaurante.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    cargar();
+    return () => { active = false; };
   }, []);
 
   return (
@@ -42,7 +56,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Banner de Categorías Destacadas (Figura 1 & 4 de la pauta) */}
+      {errorMsg && (
+        <div className="container mt-4">
+          <div className="alert alert-danger small text-center">{errorMsg}</div>
+        </div>
+      )}
+
+      {/* Banner de Categorías Destacadas */}
       <section className="py-5 border-top border-bottom border-secondary border-opacity-25 bg-surface">
         <div className="container">
           <div className="d-flex justify-content-between align-items-end mb-4">
@@ -50,21 +70,21 @@ export default function Home() {
               <h2 className="h3 brand-font text-light mb-1">CATEGORÍAS DE LA CARTA</h2>
               <p className="text-muted small mb-0">Selecciona una categoría para explorar los productos</p>
             </div>
-            <Link to="/menu" className="btn btn-outline-warning btn-sm">
-              Ver Carta Completa &rarr;
+            <Link to="/categorias" className="btn btn-outline-warning btn-sm">
+              Ver Todas las Categorías &rarr;
             </Link>
           </div>
 
           <div className="row g-3">
             {categorias.slice(0, 4).map((cat, idx) => (
-              <div key={idx} className="col-6 col-md-3">
+              <div key={cat.id || idx} className="col-6 col-md-3">
                 <Link
-                  to="/menu"
+                  to={`/categorias?cat=${encodeURIComponent(cat.nombre)}`}
                   className="card text-decoration-none bg-card border-secondary border-opacity-25 text-center p-4 h-100 hover-card"
                 >
                   <div className="display-6 text-warning mb-2 font-monospace">0{idx + 1}</div>
-                  <h3 className="h6 text-light fw-bold text-uppercase mb-0">{cat}</h3>
-                  <small className="text-muted mt-1 d-block">Explorar platos</small>
+                  <h3 className="h6 text-light fw-bold text-uppercase mb-0">{cat.nombre}</h3>
+                  <small className="text-muted mt-1 d-block">{cat.cantidadProductos ?? 0} platos</small>
                 </Link>
               </div>
             ))}
@@ -78,22 +98,28 @@ export default function Home() {
           <div className="d-flex justify-content-between align-items-end mb-4">
             <div>
               <h2 className="h3 brand-font text-light mb-1">PLATOS DESTACADOS</h2>
-              <p className="text-muted small mb-0">Especialidades más solicitadas por nuestros comensales</p>
+              <p className="text-muted small mb-0">Especialidades sincronizadas en tiempo real desde la API REST</p>
             </div>
             <Link to="/menu" className="btn btn-outline-light btn-sm">
               Ver Carta Completa
             </Link>
           </div>
 
-          <div className="row g-4">
-            {destacados.map(plato => (
-              <PlatoCard
-                key={plato.id}
-                plato={plato}
-                onVerDetalle={(p) => setModalPlato(p)}
-              />
-            ))}
-          </div>
+          {loading ? (
+            <div className="text-center py-5">
+              <div className="spinner-border text-warning" role="status" />
+            </div>
+          ) : (
+            <div className="row g-4">
+              {destacados.map(plato => (
+                <PlatoCard
+                  key={plato.id}
+                  plato={plato}
+                  onVerDetalle={(p) => setModalPlato(p)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -130,7 +156,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Modal de Detalle */}
       {modalPlato && (
         <ProductDetailModal
           plato={modalPlato}

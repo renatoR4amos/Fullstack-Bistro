@@ -1,16 +1,20 @@
 // src/pages/Ofertas.jsx
 import React, { useState, useEffect } from 'react';
-import { getProductos } from '../services/dataService';
+import { getOfertas } from '../services/dataService';
 import PlatoCard from '../components/PlatoCard';
 import ProductDetailModal from '../components/ProductDetailModal';
 
 export default function Ofertas() {
   const [ofertas, setOfertas] = useState([]);
   const [modalPlato, setModalPlato] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const todos = getProductos();
-    setOfertas(todos.filter(p => p.enOferta === true));
+    let active = true;
+    getOfertas()
+      .then(data => { if (active) setOfertas(data || []); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   return (
@@ -28,15 +32,21 @@ export default function Ofertas() {
           </p>
         </header>
 
-        <div className="row g-4">
-          {ofertas.map(plato => (
-            <PlatoCard
-              key={plato.id}
-              plato={plato}
-              onVerDetalle={(p) => setModalPlato(p)}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="text-center py-5">
+            <div className="spinner-border text-warning" role="status" />
+          </div>
+        ) : (
+          <div className="row g-4">
+            {ofertas.map(plato => (
+              <PlatoCard
+                key={plato.id}
+                plato={plato}
+                onVerDetalle={(p) => setModalPlato(p)}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {modalPlato && (

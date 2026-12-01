@@ -13,10 +13,22 @@ export default function Categorias() {
   const [productos, setProductos] = useState([]);
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState(catParam || 'Todos');
   const [modalPlato, setModalPlato] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setCategorias(getCategorias());
-    setProductos(getProductos());
+    let active = true;
+    async function cargar() {
+      try {
+        const [cats, prods] = await Promise.all([getCategorias(), getProductos()]);
+        if (!active) return;
+        setCategorias((cats || []).map(c => typeof c === 'string' ? c : c.nombre));
+        setProductos(prods || []);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    cargar();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -51,7 +63,6 @@ export default function Categorias() {
           </p>
         </header>
 
-        {/* Bloques de Categorías (Figura 4 de la pauta) */}
         <div className="row g-3 mb-5">
           <div className="col-6 col-md-4 col-lg-2">
             <div
@@ -86,7 +97,6 @@ export default function Categorias() {
           })}
         </div>
 
-        {/* Listado de Productos de la Categoría */}
         <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
           <h2 className="h4 brand-font text-light mb-0">
             {categoriaSeleccionada.toUpperCase()} ({productosFiltrados.length})
@@ -101,15 +111,21 @@ export default function Categorias() {
           )}
         </div>
 
-        <div className="row g-4">
-          {productosFiltrados.map(plato => (
-            <PlatoCard
-              key={plato.id}
-              plato={plato}
-              onVerDetalle={(p) => setModalPlato(p)}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="text-center py-5">
+            <div className="spinner-border text-warning" role="status" />
+          </div>
+        ) : (
+          <div className="row g-4">
+            {productosFiltrados.map(plato => (
+              <PlatoCard
+                key={plato.id}
+                plato={plato}
+                onVerDetalle={(p) => setModalPlato(p)}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {modalPlato && (

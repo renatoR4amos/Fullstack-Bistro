@@ -1,8 +1,11 @@
 // src/components/Footer.jsx
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function Footer() {
+  const { canAccessPanel, isAdmin } = useAuth();
+
   return (
     <footer className="footer-bistro mt-auto py-5 border-top border-secondary border-opacity-25 bg-dark">
       <div className="container">
@@ -20,8 +23,16 @@ export default function Footer() {
             <ul className="list-unstyled small">
               <li className="mb-2"><Link to="/" className="text-decoration-none text-muted">Inicio</Link></li>
               <li className="mb-2"><Link to="/menu" className="text-decoration-none text-muted">Carta Digital</Link></li>
+              <li className="mb-2"><Link to="/categorias" className="text-decoration-none text-muted">Categorías</Link></li>
+              <li className="mb-2"><Link to="/ofertas" className="text-decoration-none text-muted">Ofertas</Link></li>
               <li className="mb-2"><Link to="/registro" className="text-decoration-none text-muted">Reservas</Link></li>
-              <li className="mb-2"><Link to="/admin" className="text-decoration-none text-muted">Staff</Link></li>
+              {canAccessPanel && (
+                <li className="mb-2">
+                  <Link to="/admin" className="text-decoration-none text-warning">
+                    {isAdmin ? 'Panel Admin' : 'Panel Vendedor'}
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -40,9 +51,11 @@ export default function Footer() {
             <p className="small text-muted mb-1">Av. Las Condes 12450, Santiago, Chile</p>
             <p className="small text-muted mb-1">Teléfono: +56 2 2987 6543</p>
             <p className="small text-muted mb-3">Email: contacto@bistrorestaurante.cl</p>
-            <Link to="/admin" className="btn btn-outline-warning btn-sm py-1 px-3">
-              Acceso Staff
-            </Link>
+            {canAccessPanel && (
+              <Link to="/admin" className="btn btn-outline-warning btn-sm py-1 px-3">
+                {isAdmin ? 'Panel Administrador' : 'Panel Vendedor'}
+              </Link>
+            )}
           </div>
         </div>
 
@@ -50,7 +63,7 @@ export default function Footer() {
 
         <div className="d-flex flex-column flex-sm-row justify-content-between align-items-center small text-muted">
           <span>&copy; {new Date().getFullYear()} BISTRO Restaurante. Todos los derechos reservados.</span>
-          <span className="mt-2 mt-sm-0">Plataforma Web React</span>
+          <span className="mt-2 mt-sm-0">Plataforma Fullstack React + Spring Boot + PostgreSQL</span>
         </div>
       </div>
     </footer>

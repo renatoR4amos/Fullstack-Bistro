@@ -11,10 +11,25 @@ export default function Menu() {
   const [busqueda, setBusqueda] = useState('');
   const [ordenPrecio, setOrdenPrecio] = useState('defecto');
   const [modalPlato, setModalPlato] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    setProductos(getProductos());
-    setCategorias(getCategorias());
+    let active = true;
+    async function cargar() {
+      try {
+        const [prods, cats] = await Promise.all([getProductos(), getCategorias()]);
+        if (!active) return;
+        setProductos(prods || []);
+        setCategorias((cats || []).map(c => typeof c === 'string' ? c : c.nombre));
+      } catch (e) {
+        if (active) setErrorMsg(e.message || 'Error al cargar la carta desde el servidor.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    cargar();
+    return () => { active = false; };
   }, []);
 
   const productosFiltrados = useMemo(() => {
@@ -28,8 +43,8 @@ export default function Menu() {
       const q = busqueda.toLowerCase().trim();
       resultado = resultado.filter(p =>
         p.nombre.toLowerCase().includes(q) ||
-        p.desc.toLowerCase().includes(q) ||
-        p.categoria.toLowerCase().includes(q)
+        (p.desc || '').toLowerCase().includes(q) ||
+        (p.categoria || '').toLowerCase().includes(q)
       );
     }
 
@@ -63,7 +78,8 @@ export default function Menu() {
           </p>
         </header>
 
-        {/* Barra de Filtros y Búsqueda */}
+        {errorMsg && <div className="alert alert-danger small">{errorMsg}</div>}
+
         <div className="row g-3 align-items-center mb-4">
           <div className="col-lg-6">
             <div className="input-group">
@@ -80,11 +96,7 @@ export default function Menu() {
                 onChange={(e) => setBusqueda(e.target.value)}
               />
               {busqueda && (
-                <button
-                  className="btn btn-outline-secondary"
-                  type="button"
-                  onClick={() => setBusqueda('')}
-                >
+                <button className="btn btn-outline-secondary" type="button" onClick={() => setBusqueda('')}>
                   Limpiar
                 </button>
               )}
@@ -105,7 +117,6 @@ export default function Menu() {
           </div>
         </div>
 
-        {/* Botones de Categorías */}
         <div className="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
           <button
             className={`btn btn-sm ${categoriaActiva === 'Todos' ? 'btn-warning text-dark fw-bold' : 'btn-outline-secondary text-light'}`}
@@ -127,8 +138,11 @@ export default function Menu() {
           })}
         </div>
 
-        {/* Grilla de Productos */}
-        {productosFiltrados.length === 0 ? (
+        {loading ? (
+          <div className="text-center py-5">
+            <div className="spinner-border text-warning" role="status" />
+          </div>
+        ) : productosFiltrados.length === 0 ? (
           <div className="text-center py-5 bg-card rounded border border-secondary border-opacity-25">
             <p className="text-muted fs-5 mb-2">No se encontraron productos coincidentes.</p>
             <button

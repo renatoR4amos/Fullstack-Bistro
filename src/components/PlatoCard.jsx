@@ -4,22 +4,10 @@ import { useCart } from '../context/CartContext';
 
 export default function PlatoCard({ plato, onVerDetalle }) {
   const { addToCart } = useCart();
-  const precioFinal = plato.enOferta && plato.precioOferta ? plato.precioOferta : plato.precio;
 
   return (
     <div className="col-md-6 col-lg-4 d-flex">
       <div className="card w-100 card-plato shadow-sm border-secondary border-opacity-25 bg-surface text-light d-flex flex-column position-relative">
-        {plato.enOferta && (
-          <span className="position-absolute top-0 end-0 badge bg-danger m-2 py-1 px-2 fw-bold text-uppercase shadow">
-            Oferta Especial
-          </span>
-        )}
-        {plato.stock <= plato.stockCritico && (
-          <span className="position-absolute top-0 start-0 badge bg-warning text-dark m-2 py-1 px-2 fw-bold shadow">
-            Últimas {plato.stock} unidades
-          </span>
-        )}
-
         <img
           src={plato.imagen}
           className="card-img-top"
@@ -33,22 +21,9 @@ export default function PlatoCard({ plato, onVerDetalle }) {
             <span className="badge bg-secondary bg-opacity-50 text-warning text-uppercase small">
               {plato.categoria}
             </span>
-            <div className="text-end">
-              {plato.enOferta && plato.precioOferta ? (
-                <>
-                  <small className="text-decoration-line-through text-muted me-2 small">
-                    ${plato.precio.toLocaleString('es-CL')}
-                  </small>
-                  <span className="fw-bold text-warning fs-5">
-                    ${plato.precioOferta.toLocaleString('es-CL')}
-                  </span>
-                </>
-              ) : (
-                <span className="fw-bold text-warning fs-5">
-                  ${plato.precio.toLocaleString('es-CL')}
-                </span>
-              )}
-            </div>
+            <span className="fw-bold text-warning fs-5">
+              ${plato.precio.toLocaleString('es-CL')}
+            </span>
           </div>
 
           <h3 className="h5 card-title fw-bold text-light mb-2">{plato.nombre}</h3>

@@ -1,6 +1,4 @@
 // src/pages/Registro.jsx
-// Módulo público de Reservas de Mesas (sin cuentas ni contraseñas para el comensal)
-
 import React, { useState, useEffect } from 'react';
 import {
   getProductos,
@@ -9,8 +7,14 @@ import {
   cancelarReservaPorCodigo
 } from '../services/dataService';
 
+const HORARIOS_RESERVA = [
+  '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30',
+  '16:00', '17:00', '18:00', '19:00', '19:30', '20:00', '20:30',
+  '21:00', '21:30', '22:00', '22:30', '23:00'
+];
+
 export default function Registro() {
-  const [tabActiva, setTabActiva] = useState('reserva'); // 'reserva' | 'misReservas'
+  const [tabActiva, setTabActiva] = useState('reserva');
 
   const [productos, setProductos] = useState([]);
   const [reservaForm, setReservaForm] = useState({
@@ -46,7 +50,7 @@ export default function Registro() {
           return {
             id: Number(id),
             nombre: prod?.nombre || '',
-            precio: prod?.enOferta && prod?.precioOferta ? prod.precioOferta : (prod?.precio || 0),
+            precio: prod?.precio || 0,
             cantidad: cant
           };
         });
@@ -65,6 +69,7 @@ export default function Registro() {
       });
 
       setCodigoGenerado(nueva.codigo);
+      setPreorden({});
     } catch (err) {
       setReservaError(err.message || 'No se pudo registrar la reserva.');
     } finally {
@@ -100,12 +105,9 @@ export default function Registro() {
     <div className="py-5">
       <div className="container" style={{ maxWidth: '840px' }}>
         <header className="text-center mb-4">
-          <span className="badge bg-warning text-dark text-uppercase fw-bold px-2 py-1 mb-2">
-            Sin Cuenta ni Contraseña
-          </span>
           <h1 className="h2 brand-font text-light mb-1">RESERVAS DE MESAS — BISTRO</h1>
           <p className="text-muted small">
-            Agenda tu mesa en segundos dejando solo tus datos de contacto y opcionalmente tu pre-orden.
+            Agendar tu mesa genera un código único para consultar tu horario y pre-orden en cualquier momento.
           </p>
         </header>
 
@@ -132,7 +134,7 @@ export default function Registro() {
           <div className="card bg-card border-secondary border-opacity-25 p-4 shadow-sm">
             <h2 className="h4 brand-font text-warning mb-2 text-center">AGENDAR MESA EN BISTRO</h2>
             <p className="text-muted small text-center mb-4">
-              Recibirás un código único inmediato para consultar o cancelar cuando quieras.
+              Completa tus datos y opcionalmente pre-ordena cualquier plato de la carta.
             </p>
 
             {reservaError && <div className="alert alert-danger py-2 small mb-3">{reservaError}</div>}
@@ -143,7 +145,7 @@ export default function Registro() {
                 <h3 className="h5 text-light mb-1">Código de Reserva:</h3>
                 <div className="display-6 font-monospace text-warning fw-bold my-2">{codigoGenerado}</div>
                 <p className="text-muted small mb-4">
-                  Presenta este código al llegar al restaurante o úsalo en "Consultar / Cancelar Reserva".
+                  Presenta este código al llegar al restaurante o consúltalo en "Consultar / Cancelar Reserva".
                 </p>
                 <button className="btn btn-outline-warning btn-sm" onClick={() => setCodigoGenerado(null)}>
                   Hacer Otra Reserva
@@ -154,11 +156,11 @@ export default function Registro() {
                 <div className="row g-3 mb-4">
                   <div className="col-md-4">
                     <label className="form-label text-light small fw-semibold">Nombre Responsable *</label>
-                    <input type="text" className="form-control bg-surface text-light border-secondary" value={reservaForm.nombre} onChange={(e) => setReservaForm({ ...reservaForm, nombre: e.target.value })} placeholder="Ej. Camila Morales" required />
+                    <input type="text" className="form-control bg-surface text-light border-secondary" value={reservaForm.nombre} onChange={(e) => setReservaForm({ ...reservaForm, nombre: e.target.value })} placeholder="Ej. Marcela González" required />
                   </div>
                   <div className="col-md-4">
-                    <label className="form-label text-light small fw-semibold">Correo Gmail *</label>
-                    <input type="email" className="form-control bg-surface text-light border-secondary" value={reservaForm.correo} onChange={(e) => setReservaForm({ ...reservaForm, correo: e.target.value })} placeholder="contacto@gmail.com" required />
+                    <label className="form-label text-light small fw-semibold">Correo Electrónico *</label>
+                    <input type="email" className="form-control bg-surface text-light border-secondary" value={reservaForm.correo} onChange={(e) => setReservaForm({ ...reservaForm, correo: e.target.value })} placeholder="cliente@gmail.com" required />
                   </div>
                   <div className="col-md-4">
                     <label className="form-label text-light small fw-semibold">Teléfono *</label>
@@ -179,23 +181,24 @@ export default function Registro() {
                   <div className="col-md-4">
                     <label className="form-label text-light small fw-semibold">Horario *</label>
                     <select className="form-select bg-surface text-light border-secondary" value={reservaForm.hora} onChange={(e) => setReservaForm({ ...reservaForm, hora: e.target.value })}>
-                      <option value="13:00">13:00 hrs (Almuerzo)</option>
-                      <option value="14:30">14:30 hrs (Almuerzo)</option>
-                      <option value="20:00">20:00 hrs (Cena)</option>
-                      <option value="21:30">21:30 hrs (Cena)</option>
-                      <option value="22:30">22:30 hrs (Cena)</option>
+                      {HORARIOS_RESERVA.map(h => (
+                        <option key={h} value={h}>{h} hrs</option>
+                      ))}
                     </select>
                   </div>
                 </div>
 
-                <h3 className="h6 text-warning text-uppercase fw-bold mb-2">Pre-orden de la carta (Opcional)</h3>
-                <div className="table-responsive bg-surface rounded border border-secondary border-opacity-25 p-2 mb-4" style={{ maxHeight: '240px' }}>
+                <h3 className="h6 text-warning text-uppercase fw-bold mb-2">Pre-orden de la carta completa (Opcional)</h3>
+                <div className="table-responsive bg-surface rounded border border-secondary border-opacity-25 p-2 mb-4" style={{ maxHeight: '300px', overflowY: 'auto' }}>
                   <table className="table table-dark table-sm align-middle mb-0">
                     <tbody>
-                      {productos.slice(0, 6).map(p => (
+                      {productos.map(p => (
                         <tr key={p.id}>
-                          <td><strong>{p.nombre}</strong></td>
-                          <td className="text-warning small">${(p.enOferta && p.precioOferta ? p.precioOferta : p.precio).toLocaleString('es-CL')}</td>
+                          <td>
+                            <strong>{p.nombre}</strong>
+                            <small className="text-muted d-block">{p.categoria}</small>
+                          </td>
+                          <td className="text-warning small text-nowrap">${p.precio.toLocaleString('es-CL')}</td>
                           <td style={{ width: '120px' }} className="text-end">
                             <div className="btn-group btn-group-sm">
                               <button type="button" className="btn btn-outline-secondary py-0" onClick={() => setPreorden({ ...preorden, [p.id]: Math.max(0, (preorden[p.id] || 0) - 1) })}>-</button>
@@ -220,14 +223,14 @@ export default function Registro() {
         {tabActiva === 'misReservas' && (
           <div className="card bg-card border-secondary border-opacity-25 p-4 shadow-sm mx-auto" style={{ maxWidth: '580px' }}>
             <h2 className="h4 brand-font text-warning mb-2 text-center">CONSULTAR RESERVA EXISTENTE</h2>
-            <p className="text-muted small text-center mb-4">Ingresa tu código único de reserva (ej. RES-DEMO1)</p>
+            <p className="text-muted small text-center mb-4">Ingresa tu código único de reserva (ej. RES-ABC12)</p>
 
             <form onSubmit={handleBuscarReserva} className="mb-4">
               <div className="input-group">
                 <input
                   type="text"
                   className="form-control bg-surface text-light border-secondary font-monospace text-uppercase"
-                  placeholder="RES-DEMO1"
+                  placeholder="RES-ABC12"
                   value={busqCodigo}
                   onChange={(e) => setBusqCodigo(e.target.value)}
                   required

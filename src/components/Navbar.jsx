@@ -13,7 +13,7 @@ export default function Navbar() {
       <nav className="navbar navbar-expand-lg navbar-dark sticky-top py-2">
         <div className="container">
           <Link className="navbar-brand text-uppercase fw-bold" to="/">
-            BISTRO <span>& BARRA</span>
+            BISTRO
           </Link>
 
           <div className="d-flex align-items-center order-lg-3 ms-auto ms-lg-3 gap-2">
@@ -35,7 +35,7 @@ export default function Navbar() {
 
             {isAdmin && (
               <button className="btn btn-outline-danger btn-sm py-1 px-2" onClick={logout}>
-                Salir Admin
+                Salir
               </button>
             )}
 
@@ -62,16 +62,6 @@ export default function Navbar() {
               <li className="nav-item">
                 <NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/menu">
                   Carta Digital
-                </NavLink>
-              </li>
-              <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/categorias">
-                  Categorías
-                </NavLink>
-              </li>
-              <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} to="/ofertas">
-                  Ofertas
                 </NavLink>
               </li>
               <li className="nav-item">

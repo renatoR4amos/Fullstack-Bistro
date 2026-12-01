@@ -8,7 +8,7 @@ export default function ProductDetailModal({ plato, onClose }) {
 
   if (!plato) return null;
 
-  const precioFinal = plato.enOferta && plato.precioOferta ? plato.precioOferta : plato.precio;
+  const precioFinal = plato.precio;
 
   const handleAdd = () => {
     addToCart(plato, cantidad);
@@ -34,47 +34,42 @@ export default function ProductDetailModal({ plato, onClose }) {
                 />
               </div>
               <div className="col-md-6">
-                <div className="d-flex justify-content-between align-items-center mb-2">
+                <div className="mb-2">
                   <span className="badge bg-secondary text-warning text-uppercase">{plato.categoria}</span>
-                  <span className="small text-muted">Stock actual: {plato.stock} unid.</span>
                 </div>
 
                 <div className="mb-3">
-                  {plato.enOferta && plato.precioOferta ? (
-                    <div className="d-flex align-items-baseline gap-2">
-                      <span className="fs-3 fw-bold text-warning">${plato.precioOferta.toLocaleString('es-CL')}</span>
-                      <span className="text-decoration-line-through text-muted small">${plato.precio.toLocaleString('es-CL')}</span>
-                      <span className="badge bg-danger">OFERTA</span>
-                    </div>
-                  ) : (
-                    <span className="fs-3 fw-bold text-warning">${plato.precio.toLocaleString('es-CL')}</span>
-                  )}
+                  <span className="fs-3 fw-bold text-warning">${precioFinal.toLocaleString('es-CL')}</span>
                 </div>
 
-                <p className="text-muted small mb-4 leading-relaxed">{plato.desc}</p>
+                <p className="text-muted small mb-4">{plato.desc}</p>
 
-                <div className="d-flex align-items-center gap-3 mb-4">
-                  <label className="text-muted small fw-semibold">Cantidad:</label>
-                  <div className="btn-group">
-                    <button
-                      className="btn btn-outline-secondary btn-sm px-3"
-                      onClick={() => setCantidad(c => Math.max(1, c - 1))}
-                    >
-                      -
-                    </button>
-                    <span className="btn btn-outline-secondary btn-sm disabled text-light fw-bold px-3">
-                      {cantidad}
-                    </span>
-                    <button
-                      className="btn btn-outline-secondary btn-sm px-3"
-                      onClick={() => setCantidad(c => Math.min(plato.stock || 20, c + 1))}
-                    >
-                      +
-                    </button>
+                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 bg-surface rounded border border-secondary border-opacity-25 mb-4">
+                  <div className="d-flex align-items-center gap-2">
+                    <label className="text-muted small fw-semibold mb-0">Cantidad:</label>
+                    <div className="btn-group">
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary btn-sm px-3"
+                        onClick={() => setCantidad(c => Math.max(1, c - 1))}
+                      >
+                        -
+                      </button>
+                      <span className="btn btn-outline-secondary btn-sm disabled text-light fw-bold px-3">
+                        {cantidad}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary btn-sm px-3"
+                        onClick={() => setCantidad(c => Math.min(20, c + 1))}
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
-                  <span className="text-warning fw-bold small">
+                  <div className="text-warning fw-bold fs-6 text-nowrap">
                     Total: ${(precioFinal * cantidad).toLocaleString('es-CL')}
-                  </span>
+                  </div>
                 </div>
 
                 <div className="d-flex gap-2">
